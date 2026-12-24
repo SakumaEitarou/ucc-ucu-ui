@@ -1,3 +1,8 @@
 build/
 *.o
 *.so
+*.bak
+fix_*.py
+patch_*.py
+/Dashboard.qml
+*.bak[0-9]
