@@ -13,13 +13,27 @@ Item {
     property var palette: ["#00e63a","#7b2fff","#00e5cc","#ff2e88","#ffcc00","#ff2200","#ffffff"]
     property int lbBright: Telemetry.lbBrightness
     property bool lbDragging: false
+    property string lbEffect: "Static"
+    property real lbSpeed: 1.0
+    property string lbSelColor: ""
     function hex2(v){ var h = Math.round(v).toString(16); return h.length < 2 ? "0" + h : h }
     function rgbHex(r,g,b){ return "#" + hex2(r) + hex2(g) + hex2(b) }
     function parts(hex){ return [parseInt(hex.substr(1,2),16), parseInt(hex.substr(3,2),16), parseInt(hex.substr(5,2),16)] }
     readonly property string lbColor: rgbHex(Telemetry.lbRed, Telemetry.lbGreen, Telemetry.lbBlue)
     function applyLb(colorHex, brightness){
+        lbSelColor = colorHex
         var p = parts(colorHex)
-        Telemetry.setLightBar(brightness, p[0], p[1], p[2])
+        if (lbEffect === "Static") { Telemetry.setLightBar(brightness, p[0], p[1], p[2]); return }
+        pushLbEffect()
+    }
+    function pushLbEffect(){
+        var hex = lbSelColor !== "" ? lbSelColor : lbColor
+        var p = parts(hex)
+        var r = Math.round(255 * Math.pow(p[0]/255, 2.0) * 0.55)
+        var g = Math.round(255 * Math.pow(p[1]/255, 2.0))
+        var b = Math.round(255 * Math.pow(p[2]/255, 2.0) * 0.92)
+        Telemetry.setLightBarEffect(JSON.stringify({effect: lbEffect, speed: lbSpeed,
+            brightness: lbBright > 0 ? lbBright : 50, red: r, green: g, blue: b}))
     }
     Connections {
         target: Telemetry
@@ -38,8 +52,8 @@ Item {
             spacing: 16
             Text { text: "Light Bar"; color: textMain; font.pixelSize: 22; font.bold: true }
             Text { text: "Front light bar • XMG NEO A25"; color: textSub; font.pixelSize: 11 }
-                Rectangle { Layout.fillWidth: true; implicitHeight: previewH + 180; color: card; radius: 16; border.color: cardBorder; border.width: 1
-                    ColumnLayout { anchors.fill: parent; anchors.margins: 14; spacing: 12
+                Rectangle { Layout.fillWidth: true; implicitHeight: lbCol.implicitHeight + 28; color: card; radius: 16; border.color: cardBorder; border.width: 1
+                    ColumnLayout { id: lbCol; anchors.fill: parent; anchors.margins: 14; spacing: 12
                         RowLayout { Text { text: "LIGHT BAR"; color: textSub; font.pixelSize: 10; font.bold: true }
                             Item { Layout.fillWidth: true }
                             Text { text: Telemetry.lbAvailable ? "rgb:lightbar" : "not detected"; color: textSub; font.pixelSize: 10 } }
@@ -69,7 +83,7 @@ Item {
                             Item { Layout.fillWidth: true }
                             Rectangle { width: 74; height: 30; radius: 8; color: "#252530"
                                 Text { anchors.centerIn: parent; text: "Off"; color: textSub; font.pixelSize: 11 }
-                                MouseArea { anchors.fill: parent; onClicked: applyLb(lbColor, 0) } }
+                                MouseArea { anchors.fill: parent; onClicked: { lbEffect = "Static"; applyLb(lbColor, 0) } } }
                         }
                         RowLayout { spacing: 12
                             Text { text: "Brightness"; color: textSub; font.pixelSize: 11 }
@@ -84,6 +98,28 @@ Item {
                             }
                             Rectangle { width: 48; height: 22; radius: 6; color: "#2a2a40"
                                 Text { anchors.centerIn: parent; text: lbBright + "%"; color: "white"; font.bold: true; font.pixelSize: 11 } }
+                        }
+                        RowLayout { Layout.fillWidth: true; spacing: 8
+                            Repeater { model: ["Static", "Breathing", "Rainbow", "Aurora"]
+                                Rectangle { Layout.fillWidth: true; height: 32; radius: 8
+                                    color: lbEffect === modelData ? accent : "#252530"
+                                    Text { anchors.centerIn: parent; text: modelData; color: lbEffect === modelData ? "white" : textSub; font.pixelSize: 11; font.bold: lbEffect === modelData }
+                                    MouseArea { anchors.fill: parent; onClicked: { lbEffect = modelData; if (lbBright === 0) lbBright = 50; if (modelData === "Static") applyLb(lbSelColor !== "" ? lbSelColor : lbColor, lbBright); else pushLbEffect() } } }
+                            }
+                        }
+                        RowLayout { Layout.fillWidth: true; spacing: 12; visible: lbEffect !== "Static"
+                            Text { text: "Effect speed"; color: textMain; font.pixelSize: 12 }
+                            Rectangle { id: lbSpdTrack; Layout.fillWidth: true; height: 6; radius: 3; color: "#2a2a3a"
+                                Rectangle { width: parent.width * (lbSpeed - 0.25) / 2.75; height: parent.height; radius: 3; color: accent }
+                                Rectangle { x: parent.width * (lbSpeed - 0.25) / 2.75 - 8; y: -5; width: 16; height: 16; radius: 8; color: "white"; border.color: accent; border.width: 2 }
+                                MouseArea { anchors.fill: parent; anchors.margins: -14; preventStealing: true
+                                    function setFromX(mx){ lbSpeed = Math.round((0.25 + Math.max(0, Math.min(1, mx / lbSpdTrack.width)) * 2.75) * 20) / 20 }
+                                    onPressed: setFromX(mouse.x)
+                                    onPositionChanged: if (pressed) setFromX(mouse.x)
+                                    onReleased: pushLbEffect() }
+                            }
+                            Rectangle { width: 56; height: 22; radius: 6; color: "#2a2a40"
+                                Text { anchors.centerIn: parent; text: lbSpeed.toFixed(2) + "x"; color: "white"; font.bold: true; font.pixelSize: 11 } }
                         }
                     }
                 }

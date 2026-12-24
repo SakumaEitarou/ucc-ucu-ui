@@ -140,6 +140,9 @@ public:
         Q_EMIT updated();
         return res.type() != QDBusMessage::ErrorMessage;
     }
+    Q_INVOKABLE void setLightBarEffect(const QString &json){
+        iface.asyncCall("SetLightBarStateJSON", json);
+    }
     Q_INVOKABLE QString keyboardStatesJson() {
         auto r = iface.call("GetKeyboardBacklightStatesJSON");
         if(r.arguments().isEmpty()) return QString("[]");
