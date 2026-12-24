@@ -335,14 +335,14 @@ Item {
             Text { text: "Keyboard"; color: textMain; font.pixelSize: 22; font.bold: true }
             Text { text: "Per-key RGB keyboard, front light bar and quick controls • XMG NEO A25"; color: textSub; font.pixelSize: 11 }
 
-            GridLayout { columns: 1
+            GridLayout { columns: 1; Layout.fillWidth: true
                 // Keyboard
-                Rectangle { Layout.fillWidth: true; implicitHeight: kbPower ? previewH + 540 : previewH + 120; color: card; radius: 16; border.color: cardBorder; border.width: 1
-                    ColumnLayout { anchors.fill: parent; anchors.margins: 14; spacing: 12
-                        RowLayout { Text { text: "KEYBOARD"; color: textSub; font.pixelSize: 10; font.bold: true }
+                Rectangle { Layout.fillWidth: true; implicitHeight: kbCol.implicitHeight + 28; color: card; radius: 16; border.color: cardBorder; border.width: 1
+                    ColumnLayout { id: kbCol; anchors.fill: parent; anchors.margins: 14; spacing: 12
+                        RowLayout { Layout.fillWidth: true; Text { text: "KEYBOARD"; color: textSub; font.pixelSize: 10; font.bold: true }
                             Item { Layout.fillWidth: true }
                             Text { text: "126 zones • static"; color: textSub; font.pixelSize: 10 } }
-                        RowLayout { spacing: 10
+                        RowLayout { Layout.fillWidth: true; spacing: 10
                             Text { text: "Keyboard Backlight"; color: textMain; font.pixelSize: 13; font.bold: true }
                             Item { Layout.fillWidth: true }
                             Rectangle { width: 44; height: 24; radius: 12; color: kbPower ? accent : "#2a2a3a"
@@ -392,7 +392,7 @@ Item {
                                 }
                             }
                         }
-                        RowLayout { visible: kbPower; spacing: 8
+                        RowLayout { Layout.fillWidth: true; visible: kbPower; spacing: 8
                             Repeater { model: palette
                                 Rectangle { width: 30; height: 30; radius: 15; color: modelData; border.color: kbColor===modelData?"white":"transparent"; border.width: 2
                                     MouseArea { anchors.fill: parent; onClicked: { kbColor = modelData; if (!kbPaintMode) { kbKeyColors = []; if (kbEffect === "Static") applyKb(); else pushEffect() } } } }
@@ -402,7 +402,7 @@ Item {
                                 Text { anchors.centerIn: parent; text: "Off"; color: textSub; font.pixelSize: 11 }
                                 MouseArea { anchors.fill: parent; onClicked: { kbEffect = "Static"; kbBrightPct = 0; applyKb() } } }
                         }
-                        RowLayout { visible: kbPower; spacing: 12
+                        RowLayout { Layout.fillWidth: true; visible: kbPower; spacing: 12
                             Text { text: "Brightness"; color: textSub; font.pixelSize: 11 }
                             Rectangle { id: kbTrack; Layout.fillWidth: true; height: 6; radius: 3; color: "#2a2a3a"
                                 focus: true
@@ -424,7 +424,7 @@ Item {
                             Rectangle { width: 48; height: 22; radius: 6; color: "#2a2a40"
                                 Text { anchors.centerIn: parent; text: kbBrightPct + "%"; color: "white"; font.bold: true; font.pixelSize: 11 } }
                         }
-                        RowLayout { visible: kbPower; spacing: 8
+                        RowLayout { Layout.fillWidth: true; visible: kbPower; spacing: 8
                             Repeater { model: ["Static", "Breathing", "Rainbow", "Wave", "Ripple", "Aurora", "Reactive", "Key Ripple", "Custom"]
                                 Rectangle { Layout.fillWidth: true; height: 32; radius: 8
                                     color: kbEffect === modelData ? accent : "#252530"
@@ -432,7 +432,7 @@ Item {
                                     MouseArea { anchors.fill: parent; onClicked: { kbEffect = modelData; if (modelData === "Custom") { kbPaintMode = true; if (kbBrightPct === 0) kbBrightPct = 50; pushEffect(); applyPaint() } else if (modelData === "Static") { kbPaintMode = false; pushEffect(); applyKb() } else { kbPaintMode = false; if (kbBrightPct === 0) kbBrightPct = 100; pushEffect() } } } }
                             }
                         }
-                        RowLayout { spacing: 8
+                        RowLayout { Layout.fillWidth: true; spacing: 8
                             visible: kbPower && (kbEffect === "Wave" || kbEffect === "Breathing" || kbEffect === "Rainbow")
                             Text { text: "Effect colors"; color: textMain; font.pixelSize: 12 }
                             Repeater { model: kbEffectColors
@@ -455,16 +455,21 @@ Item {
                             Text { text: kbEffectColors.length >= 2 ? "gradient on, right click removes" : "add 2+ colors for gradient"
                                    color: textSub; font.pixelSize: 11 }
                         }
-                        RowLayout { visible: kbPower; spacing: 10
-                            Text { text: "Fn Lock"; color: textMain; font.pixelSize: 12 }
+                                                Rectangle { Layout.fillWidth: true; implicitHeight: 64; radius: 12; color: "#1e1e2a"; visible: kbPower
+                            RowLayout { anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; spacing: 10
+                            ColumnLayout { spacing: 2
+                                Text { text: "Fn Lock"; color: textMain; font.pixelSize: 13 }
+                                Text { text: "F1-F12 without Fn"; color: textSub; font.pixelSize: 11 } }
+                            Item { Layout.fillWidth: true }
+                            Text { text: Telemetry.fnLock ? "On" : "Off"; color: textSub; font.pixelSize: 11 }
                             Rectangle { width: 44; height: 24; radius: 12; color: Telemetry.fnLock ? accent : "#2a2a3a"
                                 Rectangle { x: Telemetry.fnLock ? 22 : 2; y: 2; width: 20; height: 20; radius: 10; color: "white"
                                     Behavior on x { NumberAnimation { duration: 140 } } }
                                 MouseArea { anchors.fill: parent; onClicked: Telemetry.setFnLock(!Telemetry.fnLock) } }
-                            Text { text: "F1-F12 without Fn"; color: textSub; font.pixelSize: 11 }
-                        }
+                        } }
 
-                        RowLayout { visible: kbPower; spacing: 12
+                                                Rectangle { Layout.fillWidth: true; implicitHeight: 64; radius: 12; color: "#1e1e2a"; visible: kbPower
+                            RowLayout { anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; spacing: 12
                             Text { text: "Effect speed"; color: textMain; font.pixelSize: 12 }
                             Rectangle { id: spdTrack; Layout.fillWidth: true; height: 6; radius: 3; color: "#2a2a3a"
                                 Rectangle { width: parent.width * (kbSpeed - 0.25) / 2.75; height: parent.height; radius: 3; color: accent }
@@ -477,8 +482,8 @@ Item {
                             }
                             Rectangle { width: 56; height: 22; radius: 6; color: "#2a2a40"
                                 Text { anchors.centerIn: parent; text: kbSpeed.toFixed(2) + "x"; color: "white"; font.bold: true; font.pixelSize: 11 } }
-                        }
-                        RowLayout { spacing: 8; visible: kbPower && (kbEffect === "Wave")
+                        } }
+                        RowLayout { Layout.fillWidth: true; spacing: 8; visible: kbPower && (kbEffect === "Wave")
                             Text { text: "Direction"; color: textMain; font.pixelSize: 12 }
                             Repeater { model: ["\u2190", "\u2192", "\u2191", "\u2193", "\u2198", "\u2199"]
                                 Rectangle { width: 36; height: 28; radius: 8
@@ -489,24 +494,33 @@ Item {
                                     MouseArea { anchors.fill: parent; onClicked: { kbDirection = index; pushEffect() } } }
                             }
                         }
-                        RowLayout { visible: kbPower; spacing: 10
-                            Text { text: "Sync light bar"; color: textMain; font.pixelSize: 12 }
+                                                Rectangle { Layout.fillWidth: true; implicitHeight: 64; radius: 12; color: "#1e1e2a"; visible: kbPower
+                            RowLayout { anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; spacing: 10
+                            ColumnLayout { spacing: 2
+                                Text { text: "Sync light bar"; color: textMain; font.pixelSize: 13 }
+                                Text { text: "Light bar follows the effect color"; color: textSub; font.pixelSize: 11 } }
+                            Item { Layout.fillWidth: true }
+                            Text { text: kbSyncLb ? "On" : "Off"; color: textSub; font.pixelSize: 11 }
                             Rectangle { width: 44; height: 24; radius: 12; color: kbSyncLb ? accent : "#2a2a3a"
                                 Rectangle { x: kbSyncLb ? 22 : 2; y: 2; width: 20; height: 20; radius: 10; color: "white"
                                     Behavior on x { NumberAnimation { duration: 140 } } }
                                 MouseArea { anchors.fill: parent; onClicked: { kbSyncLb = !kbSyncLb; pushEffect() } } }
-                            Text { text: "Light bar follows the effect color"; color: textSub; font.pixelSize: 11 }
-                        }
+                        } }
 
-                        RowLayout { visible: kbPower; spacing: 10
-                            Text { text: "Auto off on battery"; color: textMain; font.pixelSize: 12 }
+                                                Rectangle { Layout.fillWidth: true; implicitHeight: 64; radius: 12; color: "#1e1e2a"; visible: kbPower
+                            RowLayout { anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; spacing: 10
+                            ColumnLayout { spacing: 2
+                                Text { text: "Auto off on battery"; color: textMain; font.pixelSize: 13 }
+                                Text { text: "Turn lighting off when unplugged"; color: textSub; font.pixelSize: 11 } }
+                            Item { Layout.fillWidth: true }
+                            Text { text: kbAutoOff ? "On" : "Off"; color: textSub; font.pixelSize: 11 }
                             Rectangle { width: 44; height: 24; radius: 12; color: kbAutoOff ? accent : "#2a2a3a"
                                 Rectangle { x: kbAutoOff ? 22 : 2; y: 2; width: 20; height: 20; radius: 10; color: "white"
                                     Behavior on x { NumberAnimation { duration: 140 } } }
                                 MouseArea { anchors.fill: parent; onClicked: { kbAutoOff = !kbAutoOff; pushEffect() } } }
-                            Text { text: "Turn lighting off when unplugged"; color: textSub; font.pixelSize: 11 }
-                        }
-                        RowLayout { visible: kbPower; spacing: 8
+                        } }
+                                                Rectangle { Layout.fillWidth: true; implicitHeight: 64; radius: 12; color: "#1e1e2a"; visible: kbPower
+                            RowLayout { anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; spacing: 8
                             Text { text: "Profiles"; color: textMain; font.pixelSize: 12 }
                             Repeater { model: lbProfiles
                                 Rectangle { height: 28; radius: 8; width: chipLabel.implicitWidth + 22
@@ -525,8 +539,7 @@ Item {
                                     MouseArea { anchors.fill: parent; enabled: kbRenaming !== index
                                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                                         onClicked: (mouse) => mouse.button === Qt.RightButton ? deleteLightingProfile(index) : applyLightingProfile(index)
-                                        onDoubleClicked: kbRenaming = index } }
-                            }
+                                        onDoubleClicked: kbRenaming = index } } }
                             Rectangle { width: 64; height: 28; radius: 8; color: "#252530"; border.color: cardBorder; border.width: 1
                                 Text { anchors.centerIn: parent; text: "+ Save"; color: textMain; font.pixelSize: 11 }
                                 MouseArea { anchors.fill: parent; onClicked: saveLightingProfile() } }
@@ -537,25 +550,28 @@ Item {
                                 Text { anchors.centerIn: parent; text: "Revert"; color: textSub; font.pixelSize: 11 }
                                 MouseArea { anchors.fill: parent; onClicked: applyLightingState(kbAppliedState) } }
                             Item { Layout.fillWidth: true }
-                        }
+                        } }
 
-                        RowLayout { visible: kbPower; spacing: 10
-                            Text { text: "Paint keys"; color: textMain; font.pixelSize: 12 }
+                                                Rectangle { Layout.fillWidth: true; implicitHeight: 64; radius: 12; color: "#1e1e2a"; visible: kbPower
+                            RowLayout { anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; spacing: 10
+                            ColumnLayout { spacing: 2
+                                Text { text: "Paint keys"; color: textMain; font.pixelSize: 13 }
+                                Text { text: "Click keys in the preview to paint them with the palette color"; color: textSub; font.pixelSize: 11 } }
+                            Item { Layout.fillWidth: true }
+                            Text { text: kbPaintMode ? "On" : "Off"; color: textSub; font.pixelSize: 11 }
                             Rectangle { width: 44; height: 24; radius: 12; color: kbPaintMode ? accent : "#2a2a3a"
                                 Rectangle { x: kbPaintMode ? 22 : 2; y: 2; width: 20; height: 20; radius: 10; color: "white"
                                     Behavior on x { NumberAnimation { duration: 140 } } }
                                 MouseArea { anchors.fill: parent; onClicked: { kbPaintMode = !kbPaintMode; if (kbPaintMode) { kbEffect = "Static"; if (kbBrightPct === 0) kbBrightPct = 50 } } } }
-                            Text { text: "Click keys in the preview to paint them with the palette color"; color: textSub; font.pixelSize: 11 }
-                            Item { Layout.fillWidth: true }
                             Rectangle { width: 74; height: 30; radius: 8; color: "#252530"
                                 Text { anchors.centerIn: parent; text: "Clear"; color: textSub; font.pixelSize: 11 }
                                 MouseArea { anchors.fill: parent; onClicked: { kbKeyColors = []; if (kbPaintMode) applyPaint(); else applyKb() } } }
-                        }
-                        RowLayout { spacing: 14; visible: kbPower && (kbPaintMode)
+                        } }
+                        RowLayout { Layout.fillWidth: true; spacing: 14; visible: kbPower && (kbPaintMode)
                             Rectangle { width: 34; height: 34; radius: 8; color: kbColor; border.color: "white"; border.width: 1 }
                             Text { text: kbColor; color: textMain; font.pixelSize: 12; font.family: "monospace" }
                             Repeater { model: ["R", "G", "B"]
-                                RowLayout { spacing: 6
+                                RowLayout { Layout.fillWidth: true; spacing: 6
                                     Text { text: modelData; color: textSub; font.pixelSize: 11; font.bold: true }
                                     Rectangle { id: rgbTrack; width: 130; height: 6; radius: 3; color: "#2a2a3a"
                                         Rectangle { width: parent.width * parts(kbColor)[index] / 255; height: parent.height; radius: 3
@@ -568,7 +584,7 @@ Item {
                                 }
                             }
                         }
-                        RowLayout { spacing: 8; visible: kbPower && (kbPaintMode)
+                        RowLayout { Layout.fillWidth: true; spacing: 8; visible: kbPower && (kbPaintMode)
                             Rectangle { width: 90; height: 30; radius: 8; color: "#252530"; border.color: cardBorder; border.width: 1
                                 Text { anchors.centerIn: parent; text: "Fill all"; color: textMain; font.pixelSize: 11 }
                                 MouseArea { anchors.fill: parent; onClicked: fillAllZones() } }
@@ -585,5 +601,5 @@ Item {
 
 
         }
-    }
+}
 }
