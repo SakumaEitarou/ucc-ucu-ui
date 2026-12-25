@@ -1,0 +1,11 @@
+--- a/uniwill_keyboard.h
++++ b/uniwill_keyboard.h
+@@ -1756,7 +1756,7 @@
+ 		|| dmi_match(DMI_PRODUCT_SKU, "STELLARIS16I06")
+ 		|| dmi_match(DMI_PRODUCT_SKU, "STELLARIS17I06")
+ 		|| dmi_match(DMI_PRODUCT_SKU, "STELLARIS16I07")
+-		|| dmi_match(DMI_PRODUCT_SKU, "STELLARIS16A07")
++		|| dmi_match(DMI_PRODUCT_SKU, "STELLARIS16A07") || dmi_match(DMI_PRODUCT_SKU, "XNE16A25")
+ 		|| dmi_match(DMI_PRODUCT_SKU, "STELLSL15I06")
+ 		|| dmi_match(DMI_PRODUCT_SKU, "STELLSL15A06")
+ 		|| dmi_match(DMI_BOARD_NAME, "GXxMRXx")
